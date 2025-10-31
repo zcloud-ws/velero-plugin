@@ -60,7 +60,11 @@ endif
 
 export DBUILD_ARGS=--build-arg DBUILD_DATE=${DBUILD_DATE} --build-arg DBUILD_REPO_URL=${DBUILD_REPO_URL} --build-arg DBUILD_SITE_URL=${DBUILD_SITE_URL}
 
-IMAGE = ${IMAGE_ORG}/velero-plugin-amd64
+ifeq (${IMAGE}, )
+  IMAGE = ${IMAGE_ORG}/velero-plugin-amd64
+  export IMAGE
+endif
+
 
 # if the architecture is arm64, image name will have arm64 suffix
 ifeq (${ARCH}, arm64)
@@ -83,7 +87,7 @@ all: build
 container: all
 	@echo ">> building container"
 	@cp Dockerfile _output/Dockerfile
-	@sudo docker build -t $(IMAGE):$(IMAGE_TAG) ${DBUILD_ARGS} -f _output/Dockerfile _output
+	docker build -t $(IMAGE):$(IMAGE_TAG) ${DBUILD_ARGS} -f _output/Dockerfile _output
 
 build:
 	@echo ">> building binary"
